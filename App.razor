@@ -1,0 +1,23 @@
+﻿@using HandlelisteApp.Models
+
+<CascadingValue Value="shoppingItems">
+    <CascadingValue Value="purchasedItems">
+        <Router AppAssembly="@typeof(App).Assembly">
+            <Found Context="routeData">
+                <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+            <NotFound>
+                <LayoutView Layout="@typeof(MainLayout)">
+                    <p>Sorry, there's nothing at this address.</p>
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </CascadingValue>
+</CascadingValue>
+
+@code {
+    // Tüm uygulama için ortak liste verileri
+    public List<ShoppingItem> shoppingItems { get; set; } = new();
+    public List<ShoppingItem> purchasedItems { get; set; } = new();
+}

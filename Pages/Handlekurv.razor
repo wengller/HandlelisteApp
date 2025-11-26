@@ -1,0 +1,46 @@
+@using HandlelisteApp.Models
+
+<h3>Handlekurv</h3>
+
+@if (purchasedItems.Count == 0)
+{
+    <p>Ingen varer i handlekurven.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in purchasedItems)
+        {
+            <li>
+                @item.Name (@item.Quantity) - @item.Category  
+                
+                <button @onclick="() => Undo(item)">Angre</button>
+                <button @onclick="() => Delete(item)">Slett</button>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    // Satın alınmış ürünler
+    [Parameter]
+    public List<ShoppingItem> purchasedItems { get; set; } = new();
+
+    // Ürünü geri alma olayı
+    [Parameter]
+    public EventCallback<ShoppingItem> OnUndo { get; set; }
+
+    // Ürünü silme olayı
+    [Parameter]
+    public EventCallback<ShoppingItem> OnDelete { get; set; }
+
+    private async Task Undo(ShoppingItem item)
+    {
+        await OnUndo.InvokeAsync(item);
+    }
+
+    private async Task Delete(ShoppingItem item)
+    {
+        await OnDelete.InvokeAsync(item);
+    }
+}

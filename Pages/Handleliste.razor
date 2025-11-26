@@ -1,0 +1,69 @@
+@using HandlelisteApp.Models
+@using Microsoft.AspNetCore.Components
+
+<h3>Handleliste</h3>
+
+<div class="add-item">
+    <input @bind="newItem.Name" placeholder="Varenavn" />
+
+    <input type="number" @bind="newItem.Quantity" min="1" />
+
+    <select @bind="newItem.Category">
+        <option>Frukt & Grønt</option>
+        <option>Meieri</option>
+        <option>Kjøtt</option>
+        <option>Bakervarer</option>
+        <option>Annet</option>
+    </select>
+
+    <input type="number" step="0.1" @bind="newItem.EstimatedPrice" placeholder="Estimert pris" />
+
+    <button @onclick="AddItem">Legg til</button>
+</div>
+
+<ul>
+    @foreach (var item in Items)
+    {
+        <li>
+            @item.Name (@item.Quantity) - @item.Category
+            <button @onclick="() => Purchase(item)">Kjøp</button>
+            <button @onclick="() => Delete(item)">Slett</button>
+        </li>
+    }
+</ul>
+
+@code {
+    // Formda girilen yeni ürün
+    private ShoppingItem newItem = new();
+
+    // Dışarıdan gelen (Home.razor'dan) liste
+    [Parameter]
+    public List<ShoppingItem> Items { get; set; } = new();
+
+    // "Kjøp" olayı için EventCallback
+    [Parameter]
+    public EventCallback<ShoppingItem> OnPurchase { get; set; }
+
+    // "Slett" olayı için EventCallback
+    [Parameter]
+    public EventCallback<ShoppingItem> OnDelete { get; set; }
+
+    private void AddItem()
+    {
+        if (!string.IsNullOrWhiteSpace(newItem.Name))
+        {
+            Items.Add(newItem);
+            newItem = new(); // formu temizle
+        }
+    }
+
+    private async Task Purchase(ShoppingItem item)
+    {
+        await OnPurchase.InvokeAsync(item);
+    }
+
+    private async Task Delete(ShoppingItem item)
+    {
+        await OnDelete.InvokeAsync(item);
+    }
+}

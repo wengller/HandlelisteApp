@@ -1,0 +1,38 @@
+@using HandlelisteApp.Models
+@using Microsoft.AspNetCore.Components
+@using System.Linq;
+
+<h3>Oversikt</h3>
+
+<p><strong>Totalt antall varer:</strong> @TotalItems</p>
+<p><strong>Handleliste varer:</strong> @ShoppingCount</p>
+<p><strong>Handlekurv varer:</strong> @CartCount</p>
+
+@if (TotalPrice > 0)
+{
+    <p><strong>Estimert totalpris:</strong> @TotalPrice kr</p>
+}
+
+<h4>Kategori-fordeling</h4>
+<ul>
+    @foreach (var group in CategoryGroups)
+    {
+        <li>@group.Key : @group.Count() varer</li>
+    }
+</ul>
+
+@code {
+    [Parameter] public List<ShoppingItem> ShoppingItems { get; set; } = new();
+    [Parameter] public List<ShoppingItem> PurchasedItems { get; set; } = new();
+
+    private int ShoppingCount => ShoppingItems.Count;
+    private int CartCount => PurchasedItems.Count;
+    private int TotalItems => ShoppingCount + CartCount;
+
+    private decimal TotalPrice =>
+        ShoppingItems.Sum(x => x.EstimatedPrice ?? 0) +
+        PurchasedItems.Sum(x => x.EstimatedPrice ?? 0);
+
+    private IEnumerable<IGrouping<string, ShoppingItem>> CategoryGroups =>
+        ShoppingItems.Concat(PurchasedItems).GroupBy(x => x.Category);
+}

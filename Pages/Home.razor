@@ -1,0 +1,92 @@
+﻿@page "/"
+@using HandlelisteApp.Models
+@using Microsoft.AspNetCore.Components
+
+<h1>Handleliste app</h1>
+
+<div style="margin-bottom: 1rem;">
+    <button @onclick="() => ChangeView(ViewType.Handleliste)">Handleliste</button>
+    <button @onclick="() => ChangeView(ViewType.Handlekurv)">Handlekurv</button>
+    <button @onclick="() => ChangeView(ViewType.Oversikt)">Oversikt</button>
+</div>
+
+<hr />
+
+<DynamicComponent Type="CurrentComponent" Parameters="CurrentParameters" />
+
+@code {
+    // App.razor'dan gelen ortak listeler
+    [CascadingParameter] public List<ShoppingItem> shoppingItems { get; set; } = new();
+    [CascadingParameter] public List<ShoppingItem> purchasedItems { get; set; } = new();
+
+    private enum ViewType
+    {
+        Handleliste,
+        Handlekurv,
+        Oversikt
+    }
+
+    private ViewType currentView = ViewType.Handleliste;
+
+    // Hangi component gösterilecek?
+    private Type CurrentComponent => currentView switch
+    {
+        ViewType.Handleliste => typeof(Handleliste),
+        ViewType.Handlekurv => typeof(Handlekurv),
+        ViewType.Oversikt => typeof(Oversikt),
+        _ => typeof(Handleliste)
+    };
+
+    // O componente gönderilecek parametreler
+    private Dictionary<string, object?> CurrentParameters => currentView switch
+    {
+        ViewType.Handleliste => new()
+        {
+            ["Items"] = shoppingItems,
+            ["OnPurchase"] = EventCallback.Factory.Create<ShoppingItem>(this, HandlePurchase),
+            ["OnDelete"] = EventCallback.Factory.Create<ShoppingItem>(this, HandleDeleteFromShopping)
+        },
+        ViewType.Handlekurv => new()
+        {
+            ["purchasedItems"] = purchasedItems,
+            ["OnUndo"] = EventCallback.Factory.Create<ShoppingItem>(this, HandleUndo),
+            ["OnDelete"] = EventCallback.Factory.Create<ShoppingItem>(this, HandleDeleteFromCart)
+        },
+        ViewType.Oversikt => new()
+        {
+            ["ShoppingItems"] = shoppingItems,
+            ["PurchasedItems"] = purchasedItems
+        },
+        _ => new()
+    };
+
+    private void ChangeView(ViewType view) => currentView = view;
+
+    // Kjøp: Handleliste -> Handlekurv
+    private void HandlePurchase(ShoppingItem item)
+    {
+        item.IsPurchased = true;
+        shoppingItems.Remove(item);
+        purchasedItems.Add(item);
+    }
+
+    // Handleliste'den Slett
+    private void HandleDeleteFromShopping(ShoppingItem item)
+    {
+        shoppingItems.Remove(item);
+    }
+
+    // Handlekurv'dan Angre -> geri Handleliste'ye
+    private void HandleUndo(ShoppingItem item)
+    {
+        item.IsPurchased = false;
+        purchasedItems.Remove(item);
+        shoppingItems.Add(item);
+    }
+
+    // Handlekurv'dan Slett
+    private void HandleDeleteFromCart(ShoppingItem item)
+    {
+        purchasedItems.Remove(item);
+    }
+}
